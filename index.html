@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prabandham words</title>
+<meta name="description" content="Learn the old Tamil words of the Nalayira Divya Prabandham in five-word lessons.">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div id="home">
+<header>
+<img class="emb" src="emblems.svg?v=2" width="720" height="150" alt="Garuda, chakra, Thenkalai namam, shanka and Anumar">
+<nav class="wrap"><b lang="ta">பிரபந்தச் சொற்கள்</b><a href="./" aria-current="page" data-t="learn">Learn</a><a href="words/" data-t="list">Word list</a><span class="lang" role="group" aria-label="Language of questions"><button data-lang="en" aria-pressed="true" lang="en">English</button><button data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button></span></nav>
+<div class="wrap hero">
+<div>
+<h1 data-t="title">Learn the old words of the Prabandham</h1>
+<p data-t="sub">Flowers, birds and animals as the Alvars named them. Six new words a day.</p>
+<button class="btn" id="next" disabled>Today’s lesson</button><p id="rest" hidden></p>
+</div>
+<svg viewBox="0 0 520 330" role="img" aria-label="A lotus and a swan on a pond">
+<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc2da"/><stop offset="1" stop-color="#e0407f"/></linearGradient><linearGradient id="p2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9cc2"/><stop offset="1" stop-color="#b81558"/></linearGradient></defs>
+<ellipse cx="270" cy="292" rx="330" ry="82" fill="#0a463a"/>
+<g fill="none" stroke="#2f8a74" stroke-width="3" stroke-linecap="round"><path d="M40 262q40-9 84 0M400 306q44-10 90 0M210 318q30-7 62 0"/></g>
+<path d="M58 298a86 24 0 1 1 100 14l-22-20z" fill="#2c9a68"/><path d="M58 298a86 24 0 0 1 78-6" fill="none" stroke="#63c792" stroke-width="3"/>
+<ellipse cx="318" cy="272" rx="118" ry="25" fill="#23855a"/><path d="M200 272a118 25 0 0 1 236 0" fill="none" stroke="#63c792" stroke-width="3"/>
+<g transform="translate(318 262)">
+<g fill="url(#p2)"><path d="M0 0C-70-30-78-110-50-160-16-122 0-60 0 0z"/><path d="M0 0C70-30 78-110 50-160 16-122 0-60 0 0z"/><path d="M0 0C-90-6-128-60-124-108-66-96-20-50 0 0z"/><path d="M0 0C90-6 128-60 124-108 66-96 20-50 0 0z"/></g>
+<g fill="url(#p)"><path d="M0 4C-46-40-46-130 0-186 46-130 46-40 0 4z"/><path d="M0 6C-62-10-96-66-88-128-38-104-8-50 0 6z"/><path d="M0 6C62-10 96-66 88-128 38-104 8-50 0 6z"/><path d="M0 8C-60 18-124-10-146-58-86-64-30-36 0 8z"/><path d="M0 8C60 18 124-10 146-58 86-64 30-36 0 8z"/></g>
+<g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"><path d="M0-170V-20M-78-114C-46-86-20-46-6-10M78-114C46-86 20-46 6-10"/></g></g>
+<g><ellipse cx="112" cy="262" rx="74" ry="9" fill="#06342b"/><path d="M40 224c22 6 40-2 62-6 34-6 66 2 82-16-2 40-28 60-70 60-40 0-66-10-74-38z" fill="#fff"/><path d="M78 230c30-14 66-8 92-14-10 26-36 38-62 34-16-3-26-10-30-20z" fill="#d5e6e1"/><path d="M58 236C24 214 34 178 58 160c18-14 16-34 0-36-10-1-16 5-18 13" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M44 128 14 146l24 2z" fill="#ff9a3d"/><circle cx="49" cy="127" r="3" fill="#12302a"/></g>
+</svg>
+</div>
+</header>
+<main class="wrap">
+<div class="stats"><span id="stat"></span><label><input type="checkbox" id="tr"> <span data-t="tr">Show transliteration</span></label></div>
+<section class="days"><div><h2 data-t="days">Your days</h2><p id="day" role="status"></p><h3 data-t="hard">Words you miss most</h3><ul id="hard"></ul></div>
+<div><div class="mon"><button class="plain" id="mprev" aria-label="Previous month">‹</button><b id="mon"></b><button class="plain" id="mnext" aria-label="Next month">›</button></div><div id="cal"></div></div></section>
+<section><h2 data-t="games">Games</h2><div class="ls three" id="games"></div></section>
+<section><h2 data-t="bycat">Lessons by category</h2><div id="units"><p>Loading lessons…</p></div></section>
+<div class="tools"><button class="plain" id="save" data-t="save">Save progress to a file</button><button class="plain" id="load" data-t="load">Load progress</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Progress file"></div>
+<p class="dim" id="msg" role="status" style="margin-top:12px">Progress is kept in this browser only.</p>
+<footer id="about"></footer>
+</main>
+</div>
+<main id="play" hidden>
+<div class="top"><button class="plain" id="quit" data-t="close">Close</button><i><b id="prog"></b></i></div>
+<div id="q"></div>
+<div id="foot"><div id="say" role="status"></div><button class="btn" id="go"></button></div>
+</main>
+<script src="credits.js"></script>
+<script src="learn.js?v=6"></script>
+</body>
+</html>
