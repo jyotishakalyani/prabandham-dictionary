@@ -81,14 +81,8 @@ const met = x => Object.hasOwn(st.words, x.w);
 const due = () => ALL.filter(x => met(x) && st.words[x.w][1] <= today());
 const unitOf = x => UNITS.find(u => u.words.includes(x));
 
-// ---- home: the tabs #learn and #games ----
-function view() {
-  const v = location.hash === '#games' ? 'games' : 'learn';
-  document.querySelectorAll('[data-v]').forEach(e => { e.hidden = e.dataset.v !== v; });
-  document.querySelectorAll('nav a[href^="#"]').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-}
-addEventListener('hashchange', () => { view(); scrollTo(0, 0); });
-view();
+// ---- home: /learn/ and /games/ share this script; each page has only its own parts ----
+const LEARN = !!$('units');
 function home() {
   $('play').hidden = true; $('home').hidden = false;
   document.documentElement.lang = st.lang;
@@ -96,6 +90,9 @@ function home() {
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === st.lang));
   const n = ALL.filter(met).length, d = due().length, left = ALL.length - n, fin = st.log[today()]?.done;
   $('stat').textContent = t('met', n, ALL.length); $('tr').checked = st.tr;
+  LEARN ? learnHome(n, d, left, fin) : gamesHome();
+}
+function learnHome(n, d, left, fin) {
   const main = !fin && (left || d) ? ['daily', daily] : d ? ['review', reviewOnly] : left ? ['extra', daily] : null;
   $('next').hidden = !main; $('next').disabled = false;
   if (main) { $('next').textContent = t(main[0], Math.min(d, REVIEW)); $('next').onclick = main[1]; }
@@ -104,11 +101,13 @@ function home() {
   month = null; calendar(); dayLine(today());
   const hard = ALL.filter(x => st.miss[x.w]).sort((a, b) => st.miss[b.w] - st.miss[a.w]).slice(0, 5);
   $('hard').innerHTML = hard.map(x => `<li><b lang="ta">${esc(x.w)}</b> ${esc(mean(x))} <span class="dim">(${t('times', st.miss[x.w])})</span></li>`).join('') || `<li class="dim">${t('hard0')}</li>`;
-  $('gamelist').innerHTML = Object.entries(GAMES).map(([k, g]) => { const on = g.ready();
-    return `<button data-g="${k}" ${on ? '' : 'disabled'}><b>${t(k)}</b><span class="dim">${t(on ? k + '2' : 'lock')}</span></button>`; }).join('');
   $('units').innerHTML = UNITS.map(u => `<h3><span lang="ta">${esc(u.ta)}</span>${ta() ? '' : ` <span class="dim">${esc(u.en)}</span>`}</h3><div class="ls">` +
     LS.filter(l => l.u === u).map(l => { const ok = l.words.every(met);
       return `<button data-l="${l.id}" class="${ok ? 'done' : ''}"><b>${t('lesson', l.n)}${ok ? ' ✓' : ''}</b><span lang="ta" class="dim">${l.words.slice(0, 3).map(x => esc(x.w)).join(', ')} …</span></button>`; }).join('') + '</div>').join('');
+}
+function gamesHome() {
+  $('gamelist').innerHTML = Object.entries(GAMES).map(([k, g]) => { const on = g.ready();
+    return `<button data-g="${k}" ${on ? '' : 'disabled'}><b>${t(k)}</b><span class="dim">${t(on ? k + '2' : 'lock')}</span></button>`; }).join('');
 }
 let month = null; // months since year 0, shown in the calendar
 const dateOf = d => new Date(d * 864e5), loc = () => ta() ? 'ta-IN' : 'en-GB';
@@ -129,25 +128,28 @@ function dayLine(d) {
   $('day').innerHTML = `<b>${d === today() ? t('tdy') : esc(fmt(d, { day: 'numeric', month: 'long' }))}</b><br>${!r ? t('none') : r.q || r.n ? t('rec', r) : t('old')}`;
   $('cal').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === d));
 }
-$('cal').onclick = e => { const b = e.target.closest('[data-d]'); if (b) dayLine(+b.dataset.d); };
-$('mprev').onclick = () => { month--; calendar(); };
-$('mnext').onclick = () => { month++; calendar(); };
-$('units').onclick = e => { const b = e.target.closest('[data-l]'); if (b) lesson(LS.find(l => l.id === b.dataset.l)); };
-$('gamelist').onclick = e => { const b = e.target.closest('[data-g]'); if (b) run(GAMES[b.dataset.g].steps(), {}); };
 $('tr').onchange = e => { st.tr = e.target.checked; store(); };
 document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { st.lang = b.dataset.lang; store(); $('msg').textContent = t('only'); home(); }; });
-$('save').onclick = () => {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: 'application/json' }));
-  a.download = 'prabandham-words-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-$('load').onclick = () => $('file').click();
-$('file').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  let s = null; try { s = clean(JSON.parse(await f.text())); } catch { }
-  if (!s) { $('msg').textContent = t('badfile'); return; }
-  if (Object.keys(st.words).length && !confirm(t('replace'))) return;
-  st = s; store(); home(); $('msg').textContent = t('loaded');
-};
+if (LEARN) {
+  $('cal').onclick = e => { const b = e.target.closest('[data-d]'); if (b) dayLine(+b.dataset.d); };
+  $('mprev').onclick = () => { month--; calendar(); };
+  $('mnext').onclick = () => { month++; calendar(); };
+  $('units').onclick = e => { const b = e.target.closest('[data-l]'); if (b) lesson(LS.find(l => l.id === b.dataset.l)); };
+  $('save').onclick = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: 'application/json' }));
+    a.download = 'prabandham-words-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('load').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let s = null; try { s = clean(JSON.parse(await f.text())); } catch { }
+    if (!s) { $('msg').textContent = t('badfile'); return; }
+    if (Object.keys(st.words).length && !confirm(t('replace'))) return;
+    st = s; store(); home(); $('msg').textContent = t('loaded');
+  };
+} else {
+  $('gamelist').onclick = e => { const b = e.target.closest('[data-g]'); if (b) run(GAMES[b.dataset.g].steps(), {}); };
+}
 
 // ---- what goes into a round ----
 const ask = (k, xs) => shuffle(xs).map(x => ({ k, x }));
@@ -297,10 +299,12 @@ function end() {
   $('prog').style.width = '100%'; button('done', home);
 }
 
-fetch('data/lessons.json?v=6').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(u => {
+// Back may bring this page up as it was left; reload so that it does not save old progress over newer
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+fetch('../data/lessons.json?v=6').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(u => {
   UNITS = u; ALL = u.flatMap(y => y.words);
   for (const x of ALL) W[x.w] = x;
   LS = u.flatMap(y => Array.from({ length: y.words.length / PER }, (_, i) => ({ id: `${y.id}-${i + 1}`, n: i + 1, u: y, words: y.words.slice(i * PER, i * PER + PER) })));
   try { st = clean(JSON.parse(localStorage.getItem(KEY))) || blank(); } catch { }
   home();
-}).catch(e => { console.error(e); $('units').innerHTML = `<p>${t('err')}</p>`; });
+}).catch(e => { console.error(e); $(LEARN ? 'units' : 'gamelist').innerHTML = `<p>${t('err')}</p>`; });

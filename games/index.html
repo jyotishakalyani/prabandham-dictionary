@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prabandham word games</title>
+<meta name="description" content="Three games with the old Tamil words of the Nalayira Divya Prabandham.">
+<link rel="stylesheet" href="../style.css?v=6">
+</head>
+<body>
+<div id="home">
+<header>
+<img class="emb" src="../emblems.svg?v=2" width="720" height="150" alt="Garuda, chakra, Thenkalai namam, shanka and Anumar">
+<nav class="wrap"><b lang="ta">பிரபந்தச் சொற்கள்</b><a href="../learn/" data-t="learn">Learn</a><a href="./" aria-current="page" data-t="games">Games</a><a href="../words/" data-t="list">Word list</a><span class="lang" role="group" aria-label="Language of questions"><button data-lang="en" aria-pressed="true" lang="en">English</button><button data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button></span></nav>
+</header>
+<main class="wrap">
+<div class="stats"><span id="stat"></span><label><input type="checkbox" id="tr"> <span data-t="tr">Show transliteration</span></label></div>
+<section><h1 style="font-size:32px" data-t="games">Games</h1><div class="ls three" id="gamelist"></div></section>
+<p class="dim" id="msg" role="status" style="margin-top:12px">Progress is kept in this browser only.</p>
+<footer id="about"></footer>
+</main>
+</div>
+<main id="play" hidden>
+<div class="top"><button class="plain" id="quit" data-t="close">Close</button><i><b id="prog"></b></i></div>
+<div id="q"></div>
+<div id="foot"><div id="say" role="status"></div><button class="btn" id="go"></button></div>
+</main>
+<script src="../credits.js"></script>
+<script src="../learn.js?v=8"></script>
+</body>
+</html>

@@ -2,8 +2,9 @@
 
 A static site for learning the old Tamil words of the Nalayira Divya Prabandham.
 
-- `/` : a daily lesson of six new words from all categories plus review, lessons by category, a calendar of learning days, and an English / Tamil switch. `/#games` : three games. Progress stays in the browser.
-- `/words/` : all 18,819 words, by category (`#category`) or alphabetical (`#alphabet`).
+- `/learn/` : a daily lesson of six new words from all categories plus review, lessons by category, a calendar of learning days, and an English / Tamil switch. Progress stays in the browser.
+- `/games/` : three games with the same words and progress.
+- `/words/` (also opened by `/`) : all 18,819 words, by category (`#category`) or alphabetical (`#alphabet`).
 
 Categories, English meanings and transliteration were made by Claude, an AI, and need a scholar's check.
 
