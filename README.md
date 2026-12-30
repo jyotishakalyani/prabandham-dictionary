@@ -7,6 +7,7 @@ A static site for learning the old Tamil words of the Nalayira Divya Prabandham.
 - `/words/` (also opened by `/`) : all 18,819 words, by category (`#category`) or alphabetical (`#alphabet`).
 
 Categories, English meanings and transliteration were made by Claude, an AI, and need a scholar's check.
+Where the books give no short Tamil meaning, Claude wrote one; those are marked "draft".
 
 ## Sources and licence
 
