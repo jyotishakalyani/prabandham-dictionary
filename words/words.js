@@ -25,7 +25,8 @@ function draw(p = 1) {
   const q = plain($('s').value.trim()), g = $('g').value, seen = new Set();
   flat = [];
   if (q) { // whole-word matches first; they also stay in their place below
-    const hit = [...new Set(groups.filter(x => !g || x.key === g).flatMap(x => x.idx))].filter(i => D.find[i].split('\n').includes(q));
+    const hit = [...new Set(groups.filter(x => !g || x.key === g).flatMap(x => x.idx))].filter(i => D.find[i].split('\n').includes(q))
+      .sort((a, b) => D.find[b].startsWith(q + '\n') - D.find[a].startsWith(q + '\n')); // the word itself before words that mean it
     for (const i of hit) flat.push(['Exact match', i]);
   }
   for (const x of groups) {
@@ -44,9 +45,10 @@ function draw(p = 1) {
 function show(p) {
   page = Math.min(pages, Math.max(1, Math.floor(+p) || 1));
   let last = '';
+  // a word for which the books give no Tamil meaning shows its English one
   $('list').innerHTML = flat.slice((page - 1) * PAGE, page * PAGE).map(([name, i]) => {
     const w = D.words[i], head = name === last ? '' : `<h2 lang="ta">${esc(name)}</h2>`; last = name;
-    return `${head}<details data-i="${i}"><summary><b lang="ta">${esc(w[0])}</b><i>${esc(w[1])}</i><span>${esc(w[2])}${w[4] ? ' <i>(uncertain)</i>' : ''}</span></summary></details>`;
+    return `${head}<details data-i="${i}"><summary><b lang="ta">${esc(w[0])}</b><i>${esc(w[1])}</i>${w[4] ? `<span lang="ta">${esc(w[4])}</span>` : `<span class="dim">${esc(w[2])}</span>`}</summary></details>`;
   }).join('');
   $('of').textContent = pages < 2 ? '' : `Page ${page} of ${pages}`;
   for (const x of pagers) { x.children[0].disabled = page === 1; x.children[1].value = page; x.children[2].disabled = page === pages; }
@@ -67,7 +69,7 @@ $('list').addEventListener('toggle', async e => {
   try {
     more[k] ||= fetch(`../data/more/${k}.json?v=5`).then(r => { if (!r.ok) throw r.status; return r.json(); });
     const [a, b, v] = (await more[k])[i % D.shard], w = D.words[i];
-    box.innerHTML = [['Category', w[3].map(c => D.cats[c].join(' | ')).join('\n')], ['Meaning, Balasaranathan', a], ['Meaning and notes, Parthasarathy Iyengar', b], ['Verses (number/line, work, opening words)', v]]
+    box.innerHTML = [['English', w[2]], ['Category', w[3].map(c => D.cats[c].join(' | ')).join('\n')], ['Meaning, Balasaranathan', a], ['Meaning and notes, Parthasarathy Iyengar', b], ['Verses (number/line, work, opening words)', v]]
       .filter(x => x[1]).map(([h, t]) => `<h3>${h}</h3><div lang="ta">${esc(t)}</div>`).join('');
   } catch { delete more[k]; box.remove(); d.open = false; $('n').textContent = 'That word’s details could not be loaded. Check your connection and try again.'; }
 }, true);
@@ -85,9 +87,9 @@ $('g').onchange = () => { draw(); keep(); if ($('list').getBoundingClientRect().
 let wait; $('s').oninput = () => { clearTimeout(wait); wait = setTimeout(() => { if (D) { draw(); keep(); } }, 150); };
 const fromHash = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch { } const [t, g, p] = h.split('/'); setTab(t, g, p); };
 addEventListener('hashchange', () => D && fromHash());
-fetch('../data/words.json?v=5').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
+fetch('../data/words.json?v=6').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
   d.by = d.cats.map(() => []);
   d.words.forEach((w, i) => w[3].forEach(c => d.by[c].push(i)));
-  d.find = d.words.map(w => plain(`${w[0]}\n${w[1]}\n${w[2]}`));
+  d.find = d.words.map(w => plain(`${w[0]}\n${w[1]}\n${w[2]}\n${w[4]}`));
   D = d; fromHash();
 }).catch(() => { $('n').textContent = 'The word list could not be loaded. Check your connection and reload the page.'; });
