@@ -1,9 +1,9 @@
 'use strict';
-const $ = id => document.getElementById(id), PAGE = 150;
+const $ = id => document.getElementById(id), PAGE = 100;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // "alli" finds "aḷḷi": drop the marks from Latin letters only, Tamil vowel signs stay
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
-let D, tab, groups = [], flat = [], at = 0;
+let D, tab, groups = [], flat = [], page = 1, pages = 1; // flat: [group name, word index] in reading order
 const more = {};
 const letter = w => (w.match(/[\u0B85-\u0BB9]/) || ['#'])[0];
 
@@ -13,38 +13,52 @@ function group() { // [{key, name, idx: [...]}] in reading order
   D.words.forEach((w, i) => { const l = letter(w[0]); m.has(l) ? m.get(l).push(i) : m.set(l, [i]); });
   return [...m].map(([l, idx]) => ({ key: l, name: l, idx }));
 }
-function setTab(t, g = '') {
+function setTab(t, g = '', p = 1) {
   tab = t === 'alphabet' ? t : 'category';
   for (const b of document.querySelectorAll('[role=tab]')) { const on = b.dataset.t === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) $('list').setAttribute('aria-labelledby', b.id); }
   groups = group();
   $('g').innerHTML = `<option value="">${tab === 'category' ? 'All categories' : 'All letters'}</option>` + groups.map(x => `<option value="${esc(x.key)}">${esc(x.name)} (${x.idx.length.toLocaleString('en')})</option>`).join('');
   $('g').value = groups.some(x => x.key === g) ? g : '';
-  draw();
+  draw(p);
 }
-function draw() {
+function draw(p = 1) {
   const q = plain($('s').value.trim()), g = $('g').value, seen = new Set();
   flat = [];
   if (q) { // whole-word matches first; they also stay in their place below
     const hit = [...new Set(groups.filter(x => !g || x.key === g).flatMap(x => x.idx))].filter(i => D.find[i].split('\n').includes(q));
-    if (hit.length) flat.push('Exact match', ...hit);
+    for (const i of hit) flat.push(['Exact match', i]);
   }
   for (const x of groups) {
     if (g && x.key !== g) continue;
     const idx = q ? x.idx.filter(i => D.find[i].includes(q)) : x.idx;
-    if (!idx.length) continue;
-    flat.push(x.name); for (const i of idx) { flat.push(i); seen.add(i); }
+    for (const i of idx) { flat.push([x.name, i]); seen.add(i); }
   }
   $('n').textContent = seen.size ? `${seen.size.toLocaleString('en')} ${seen.size === 1 ? 'word' : 'words'}` + (tab === 'category' && !g ? '. A word can be in more than one category.' : '') : 'No words match. Try fewer letters.';
-  $('list').innerHTML = ''; at = 0; add();
+  pages = Math.max(1, Math.ceil(flat.length / PAGE));
+  // each page is named by its first and last word, like the top of a dictionary page
+  const cut = k => { const w = D.words[flat[k][1]][0]; return w.length > 16 ? w.slice(0, 15) + '…' : w; };
+  const opts = pages < 2 ? '' : Array.from({ length: pages }, (_, k) => `<option value="${k + 1}">${k + 1} · ${esc(cut(k * PAGE))} – ${esc(cut(Math.min(flat.length, (k + 1) * PAGE) - 1))}</option>`).join('');
+  for (const x of pagers) { x.hidden = pages < 2; x.children[1].innerHTML = opts; }
+  show(p);
 }
-function add() {
-  if (!D || at >= flat.length) return;
-  $('list').insertAdjacentHTML('beforeend', flat.slice(at, at += PAGE).map(i => {
-    if (typeof i === 'string') return `<h2 lang="ta">${esc(i)}</h2>`;
-    const w = D.words[i];
-    return `<details data-i="${i}"><summary><b lang="ta">${esc(w[0])}</b><i>${esc(w[1])}</i><span>${esc(w[2])}${w[4] ? ' <i>(uncertain)</i>' : ''}</span></summary></details>`;
-  }).join(''));
-  if ($('end').getBoundingClientRect().top < innerHeight + 800) requestAnimationFrame(add);
+function show(p) {
+  page = Math.min(pages, Math.max(1, Math.floor(+p) || 1));
+  let last = '';
+  $('list').innerHTML = flat.slice((page - 1) * PAGE, page * PAGE).map(([name, i]) => {
+    const w = D.words[i], head = name === last ? '' : `<h2 lang="ta">${esc(name)}</h2>`; last = name;
+    return `${head}<details data-i="${i}"><summary><b lang="ta">${esc(w[0])}</b><i>${esc(w[1])}</i><span>${esc(w[2])}${w[4] ? ' <i>(uncertain)</i>' : ''}</span></summary></details>`;
+  }).join('');
+  $('of').textContent = pages < 2 ? '' : `Page ${page} of ${pages}`;
+  for (const x of pagers) { x.children[0].disabled = page === 1; x.children[1].value = page; x.children[2].disabled = page === pages; }
+}
+function go(p) { // from the page buttons and menus
+  show(p); keep(true);
+  $('of').focus({ preventScroll: true }); $('of').scrollIntoView();
+}
+const pagers = [...document.querySelectorAll('.pager')];
+for (const x of pagers) {
+  x.innerHTML = '<button class="plain">Previous</button><select aria-label="Page"></select><button class="plain">Next</button>';
+  x.children[0].onclick = () => go(page - 1); x.children[2].onclick = () => go(page + 1); x.children[1].onchange = e => go(e.target.value);
 }
 $('list').addEventListener('toggle', async e => {
   const d = e.target, i = +d.dataset.i; if (!d.open || d.children[1]) return;
@@ -57,17 +71,20 @@ $('list').addEventListener('toggle', async e => {
       .filter(x => x[1]).map(([h, t]) => `<h3>${h}</h3><div lang="ta">${esc(t)}</div>`).join('');
   } catch { delete more[k]; box.remove(); d.open = false; $('n').textContent = 'That word’s details could not be loaded. Check your connection and try again.'; }
 }, true);
-const keep = () => history.replaceState(null, '', `#${tab}${$('g').value ? '/' + encodeURIComponent($('g').value) : ''}`);
+// address: #alphabet/அ/3 = page 3 of அ; a new page is a step for the Back button. A search is not part of the address.
+const keep = step => {
+  const g = encodeURIComponent($('g').value), n = page > 1 && !$('s').value.trim() ? `/${page}` : '', h = `#${tab}${g || n ? '/' + g : ''}${n}`;
+  if (h !== location.hash) history[step ? 'pushState' : 'replaceState'](null, '', h);
+};
 const tabs = [$('t-cat'), $('t-abc')];
 tabs.forEach((b, i) => {
   b.onclick = () => { if (D) { setTab(b.dataset.t); keep(); } };
   b.onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { tabs[1 - i].focus(); tabs[1 - i].click(); } };
 });
 $('g').onchange = () => { draw(); keep(); if ($('list').getBoundingClientRect().top < 0) scrollTo(0, 0); };
-let wait; $('s').oninput = () => { clearTimeout(wait); wait = setTimeout(() => D && draw(), 150); };
-const fromHash = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch { } const [t, g] = h.split('/'); setTab(t, g); };
+let wait; $('s').oninput = () => { clearTimeout(wait); wait = setTimeout(() => { if (D) { draw(); keep(); } }, 150); };
+const fromHash = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch { } const [t, g, p] = h.split('/'); setTab(t, g, p); };
 addEventListener('hashchange', () => D && fromHash());
-new IntersectionObserver(es => es[0].isIntersecting && add(), { rootMargin: '800px' }).observe($('end'));
 fetch('../data/words.json?v=5').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
   d.by = d.cats.map(() => []);
   d.words.forEach((w, i) => w[3].forEach(c => d.by[c].push(i)));
