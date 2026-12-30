@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prabandham words</title>
 <meta name="description" content="Learn the old Tamil words of the Nalayira Divya Prabandham in five-word lessons.">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="home">
 <header>
 <img class="emb" src="emblems.svg?v=2" width="720" height="150" alt="Garuda, chakra, Thenkalai namam, shanka and Anumar">
-<nav class="wrap"><b lang="ta">பிரபந்தச் சொற்கள்</b><a href="./" aria-current="page" data-t="learn">Learn</a><a href="words/" data-t="list">Word list</a><span class="lang" role="group" aria-label="Language of questions"><button data-lang="en" aria-pressed="true" lang="en">English</button><button data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button></span></nav>
-<div class="wrap hero">
+<nav class="wrap"><b lang="ta">பிரபந்தச் சொற்கள்</b><a href="#learn" aria-current="page" data-t="learn">Learn</a><a href="#games" data-t="games">Games</a><a href="words/" data-t="list">Word list</a><span class="lang" role="group" aria-label="Language of questions"><button data-lang="en" aria-pressed="true" lang="en">English</button><button data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button></span></nav>
+<div class="wrap hero" data-v="learn">
 <div>
 <h1 data-t="title">Learn the old words of the Prabandham</h1>
 <p data-t="sub">Flowers, birds and animals as the Alvars named them. Six new words a day.</p>
@@ -34,12 +34,12 @@
 </header>
 <main class="wrap">
 <div class="stats"><span id="stat"></span><label><input type="checkbox" id="tr"> <span data-t="tr">Show transliteration</span></label></div>
-<section class="days"><div><h2 data-t="days">Your days</h2><p id="day" role="status"></p><h3 data-t="hard">Words you miss most</h3><ul id="hard"></ul></div>
+<section class="days" data-v="learn"><div><h2 data-t="days">Your days</h2><p id="day" role="status"></p><h3 data-t="hard">Words you miss most</h3><ul id="hard"></ul></div>
 <div><div class="mon"><button class="plain" id="mprev" aria-label="Previous month">‹</button><b id="mon"></b><button class="plain" id="mnext" aria-label="Next month">›</button></div><div id="cal"></div></div></section>
-<section><h2 data-t="games">Games</h2><div class="ls three" id="games"></div></section>
-<section><h2 data-t="bycat">Lessons by category</h2><div id="units"><p>Loading lessons…</p></div></section>
-<div class="tools"><button class="plain" id="save" data-t="save">Save progress to a file</button><button class="plain" id="load" data-t="load">Load progress</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Progress file"></div>
-<p class="dim" id="msg" role="status" style="margin-top:12px">Progress is kept in this browser only.</p>
+<section data-v="games" hidden><h1 style="font-size:32px" data-t="games">Games</h1><div class="ls three" id="gamelist"></div></section>
+<section data-v="learn"><h2 data-t="bycat">Lessons by category</h2><div id="units"><p>Loading lessons…</p></div></section>
+<div class="tools" data-v="learn"><button class="plain" id="save" data-t="save">Save progress to a file</button><button class="plain" id="load" data-t="load">Load progress</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Progress file"></div>
+<p class="dim" data-v="learn" id="msg" role="status" style="margin-top:12px">Progress is kept in this browser only.</p>
 <footer id="about"></footer>
 </main>
 </div>
@@ -49,6 +49,6 @@
 <div id="foot"><div id="say" role="status"></div><button class="btn" id="go"></button></div>
 </main>
 <script src="credits.js"></script>
-<script src="learn.js?v=6"></script>
+<script src="learn.js?v=7"></script>
 </body>
 </html>

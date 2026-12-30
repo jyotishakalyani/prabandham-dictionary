@@ -93,5 +93,5 @@ dt{color:var(--dim)}dd{margin:0}
 .m{background:var(--soft);border-radius:10px;padding:14px 16px;margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere;font-size:16px}
 .m h3{font-size:15px;margin:12px 0 2px;color:var(--dim);font-weight:600}.m h3:first-child{margin-top:0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:0}.hero>div{padding:16px 0 0}.hero svg{max-width:440px;margin:auto}.ls{grid-template-columns:1fr 1fr}.stats label{margin-left:0}.days{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}.three button{min-height:92px}}
-@media(max-width:560px){nav{column-gap:16px}nav b{font-size:16px}nav a{order:2}.lang button{padding:6px 9px;font-size:15px}#list summary{grid-template-columns:minmax(0,1fr)}.tabs button{flex:1;padding:12px 8px}}
+@media(max-width:560px){nav{column-gap:16px}nav:not(:has(.lang)) b{flex-basis:100%}nav b{font-size:16px}nav a{order:2}.lang button{padding:6px 9px;font-size:15px}#list summary{grid-template-columns:minmax(0,1fr)}.tabs button{flex:1;padding:12px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

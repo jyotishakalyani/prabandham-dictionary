@@ -81,7 +81,14 @@ const met = x => Object.hasOwn(st.words, x.w);
 const due = () => ALL.filter(x => met(x) && st.words[x.w][1] <= today());
 const unitOf = x => UNITS.find(u => u.words.includes(x));
 
-// ---- home ----
+// ---- home: the tabs #learn and #games ----
+function view() {
+  const v = location.hash === '#games' ? 'games' : 'learn';
+  document.querySelectorAll('[data-v]').forEach(e => { e.hidden = e.dataset.v !== v; });
+  document.querySelectorAll('nav a[href^="#"]').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange', () => { view(); scrollTo(0, 0); });
+view();
 function home() {
   $('play').hidden = true; $('home').hidden = false;
   document.documentElement.lang = st.lang;
@@ -97,7 +104,7 @@ function home() {
   month = null; calendar(); dayLine(today());
   const hard = ALL.filter(x => st.miss[x.w]).sort((a, b) => st.miss[b.w] - st.miss[a.w]).slice(0, 5);
   $('hard').innerHTML = hard.map(x => `<li><b lang="ta">${esc(x.w)}</b> ${esc(mean(x))} <span class="dim">(${t('times', st.miss[x.w])})</span></li>`).join('') || `<li class="dim">${t('hard0')}</li>`;
-  $('games').innerHTML = Object.entries(GAMES).map(([k, g]) => { const on = g.ready();
+  $('gamelist').innerHTML = Object.entries(GAMES).map(([k, g]) => { const on = g.ready();
     return `<button data-g="${k}" ${on ? '' : 'disabled'}><b>${t(k)}</b><span class="dim">${t(on ? k + '2' : 'lock')}</span></button>`; }).join('');
   $('units').innerHTML = UNITS.map(u => `<h3><span lang="ta">${esc(u.ta)}</span>${ta() ? '' : ` <span class="dim">${esc(u.en)}</span>`}</h3><div class="ls">` +
     LS.filter(l => l.u === u).map(l => { const ok = l.words.every(met);
@@ -126,7 +133,7 @@ $('cal').onclick = e => { const b = e.target.closest('[data-d]'); if (b) dayLine
 $('mprev').onclick = () => { month--; calendar(); };
 $('mnext').onclick = () => { month++; calendar(); };
 $('units').onclick = e => { const b = e.target.closest('[data-l]'); if (b) lesson(LS.find(l => l.id === b.dataset.l)); };
-$('games').onclick = e => { const b = e.target.closest('[data-g]'); if (b) run(GAMES[b.dataset.g].steps(), {}); };
+$('gamelist').onclick = e => { const b = e.target.closest('[data-g]'); if (b) run(GAMES[b.dataset.g].steps(), {}); };
 $('tr').onchange = e => { st.tr = e.target.checked; store(); };
 document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { st.lang = b.dataset.lang; store(); $('msg').textContent = t('only'); home(); }; });
 $('save').onclick = () => {
