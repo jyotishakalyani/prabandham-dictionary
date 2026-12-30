@@ -1,5 +1,5 @@
 'use strict';
-const $ = id => document.getElementById(id), PAGE = 100;
+const $ = id => document.getElementById(id), PAGE = 25;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // "alli" finds "aḷḷi": drop the marks from Latin letters only, Tamil vowel signs stay
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
