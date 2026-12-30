@@ -67,7 +67,7 @@ $('list').addEventListener('toggle', async e => {
   const box = document.createElement('div'); box.className = 'm'; box.textContent = 'Loading…'; d.append(box);
   const k = Math.floor(i / D.shard);
   try {
-    more[k] ||= fetch(`../data/more/${k}.json?v=5`).then(r => { if (!r.ok) throw r.status; return r.json(); });
+    more[k] ||= fetch(`../data/more/${k}.json?v=6`).then(r => { if (!r.ok) throw r.status; return r.json(); });
     const [a, b, v] = (await more[k])[i % D.shard], w = D.words[i];
     box.innerHTML = [['English', w[2]], ['Category', w[3].map(c => D.cats[c].join(' | ')).join('\n')], ['Meaning, Balasaranathan', a], ['Meaning and notes, Parthasarathy Iyengar', b], ['Verses (number/line, work, opening words)', v]]
       .filter(x => x[1]).map(([h, t]) => `<h3>${h}</h3><div lang="ta">${esc(t)}</div>`).join('');
@@ -87,7 +87,7 @@ $('g').onchange = () => { draw(); keep(); if ($('list').getBoundingClientRect().
 let wait; $('s').oninput = () => { clearTimeout(wait); wait = setTimeout(() => { if (D) { draw(); keep(); } }, 150); };
 const fromHash = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch { } const [t, g, p] = h.split('/'); setTab(t, g, p); };
 addEventListener('hashchange', () => D && fromHash());
-fetch('../data/words.json?v=6').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
+fetch('../data/words.json?v=8').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
   d.by = d.cats.map(() => []);
   d.words.forEach((w, i) => w[3].forEach(c => d.by[c].push(i)));
   d.find = d.words.map(w => plain(`${w[0]}\n${w[1]}\n${w[2]}\n${w[4]}`));
