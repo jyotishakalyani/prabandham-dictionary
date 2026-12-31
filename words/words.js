@@ -68,8 +68,8 @@ $('list').addEventListener('toggle', async e => {
   const k = Math.floor(i / D.shard);
   try {
     more[k] ||= fetch(`../data/more/${k}.json?v=6`).then(r => { if (!r.ok) throw r.status; return r.json(); });
-    const [a, b, v] = (await more[k])[i % D.shard], w = D.words[i];
-    box.innerHTML = [['English', w[2]], ['Category', w[3].map(c => D.cats[c].join(' | ')).join('\n')], ['Meaning, Balasaranathan', a], ['Meaning and notes, Parthasarathy Iyengar', b], ['Verses (number/line, work, opening words)', v]]
+    const [a, b, v] = (await more[k])[i % D.shard], w = D.words[i]; await flowersReady;
+    box.innerHTML = photo(w[0]) + [['English', w[2]], ['Category', w[3].map(c => D.cats[c].join(' | ')).join('\n')], ['Meaning, Balasaranathan', a], ['Meaning and notes, Parthasarathy Iyengar', b], ['Verses (number/line, work, opening words)', v]]
       .filter(x => x[1]).map(([h, t]) => `<h3>${h}</h3><div lang="ta">${esc(t)}</div>`).join('');
   } catch { delete more[k]; box.remove(); d.open = false; $('n').textContent = 'That word’s details could not be loaded. Check your connection and try again.'; }
 }, true);

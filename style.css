@@ -72,6 +72,9 @@ dt{color:var(--dim)}dd{margin:0}
 #foot{min-height:120px}
 #say{min-height:54px;margin-bottom:12px}
 #foot .btn{width:100%}
+/* flower photo: word list and Learn cards */
+figure{margin:0 0 14px;max-width:420px;white-space:normal}figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--line)}
+figcaption{font-size:14px;color:var(--dim);margin-top:6px;overflow-wrap:anywhere}
 /* word list */
 .bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2;padding:12px 0}
 .bar>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}

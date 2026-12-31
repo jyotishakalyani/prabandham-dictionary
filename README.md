@@ -13,8 +13,10 @@ Where the books give no short Tamil meaning, the Tamil meaning was written by Cl
 
 - நாலாயிர திவ்யப் பிரபந்த அகராதி, ஸ்ரீ பார்த்தஸாரதி அய்யங்கார், 1963, digital edition 2025, CC BY-NC-SA 4.0
 - திவ்யப் பிரபந்த அருஞ்சொல் அகராதி, சு. பாலசாரநாதன், CC0 1.0
+- Flower photos in `flowers/`: Wikimedia Commons, made smaller. Photographer, licence and source page of each are in `data/flowers.json` and under the photo;
+  each photo keeps its own licence. Claude matched the plants to the words, and no expert has checked them.
 
-The two were merged, sorted into groups and translated. The site and its data are shared under
+The two dictionaries were merged, sorted into groups and translated. The site and its data, apart from the photos, are shared under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), for non-commercial use.
 
 `data/` is generated from the workbook by a script; do not edit it by hand.

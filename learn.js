@@ -223,7 +223,7 @@ const score = ok => { total++; if (ok) right++; };
 function step() {
   const s = steps[pos];
   if (!s) return end();
-  if (s.k === 'meet') { show(t('newword'), `${big(s.x)}<div class="en">${esc(mean(s.x))}</div>${facts(s.x)}`); return button('got', forward); }
+  if (s.k === 'meet') { show(t('newword'), `${big(s.x)}<div class="en">${esc(mean(s.x))}</div>${photo(s.x.w)}${facts(s.x)}`); return button('got', forward); }
   ({ match, odd, fam })[s.k]?.(s) ?? (['mean', 'word', 'then'].includes(s.k) && choice(s));
 }
 function pick(title, body, html, good, after) { // one right answer
